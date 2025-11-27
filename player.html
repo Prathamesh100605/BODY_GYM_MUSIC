@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BOG GYM Player</title>
+</head>
+<body>
+    <h1>BOG GYM - Music Player</h1>
+    <div id="currentSong">Loading...</div>
+    <audio id="player" controls autoplay></audio>
+
+    <script>
+        const SERVER = 'https://YOUR_RENDER_URL'; // replace with your Render URL
+        const player = document.getElementById('player');
+        const currentSong = document.getElementById('currentSong');
+        let queue = [];
+
+        async function fetchQueue() {
+            const res = await fetch(`${SERVER}/queue`);
+            queue = await res.json();
+            playNext();
+        }
+
+        async function playNext() {
+            if (queue.length === 0) {
+                currentSong.innerText = 'Queue is empty';
+                return;
+            }
+
+            const song = queue[0].song;
+            currentSong.innerText = `Now Playing: ${queue[0].name} - ${song}`;
+
+            player.src = song;
+            player.play();
+
+            player.onended = async () => {
+                await fetch(`${SERVER}/next`, { method: 'POST' });
+                fetchQueue();
+            };
+        }
+
+        fetchQueue();
+        setInterval(fetchQueue, 10000);
+    </script>
+</body>
+</html>

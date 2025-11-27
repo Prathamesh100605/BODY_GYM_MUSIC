@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BOG GYM Song Request</title>
+</head>
+<body>
+    <h1>BOG GYM - Request a Song</h1>
+    <input type="text" id="name" placeholder="Your Name"><br>
+    <input type="text" id="mobile" placeholder="Mobile Number"><br>
+    <input type="text" id="song" placeholder="Song URL or Name"><br>
+    <button onclick="addSong()">Add Song</button>
+    <p id="message"></p>
+
+    <script>
+        const SERVER = 'https://YOUR_RENDER_URL'; // replace with your Render URL
+
+        async function addSong() {
+            const name = document.getElementById('name').value;
+            const mobile = document.getElementById('mobile').value;
+            const song = document.getElementById('song').value;
+
+            const res = await fetch(`${SERVER}/add`, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ name, mobile, song })
+            });
+
+            const data = await res.json();
+            document.getElementById('message').innerText = data.error || data.message;
+        }
+    </script>
+</body>
+</html>
